@@ -54,8 +54,8 @@ export function SettingsTab() {
   const [newEmailInput, setNewEmailInput] = useState("");
 
   useEffect(() => {
-    setWebhookInput(sheetConfig.webhookUrl);
-    setSheetUrlInput(sheetConfig.sheetUrl);
+    if (sheetConfig.webhookUrl) setWebhookInput(sheetConfig.webhookUrl);
+    if (sheetConfig.sheetUrl) setSheetUrlInput(sheetConfig.sheetUrl);
   }, [sheetConfig.webhookUrl, sheetConfig.sheetUrl]);
 
   useEffect(() => {

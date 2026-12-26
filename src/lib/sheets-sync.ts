@@ -198,8 +198,10 @@ export function saveSheetConfig(config: SheetSyncConfig): void {
 }
 
 export function isValidAppsScriptUrl(url: string): boolean {
-  const trimmed = url.trim();
-  return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(\?.*)?$/i.test(trimmed);
+  const trimmed = url.trim().replace(/\/+$/, "");
+  return /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/|macros\/(?:u\/\d+\/)?)s\/[^/]+\/exec(?:\?.*)?$/i.test(
+    trimmed
+  );
 }
 
 interface SyncResponse {

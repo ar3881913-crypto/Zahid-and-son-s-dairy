@@ -227,10 +227,18 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
           setAdminEmails(json.adminEmails);
         }
         const nextCfg: Partial<SheetSyncConfig> = {};
-        if (typeof json.webhookUrl === "string") nextCfg.webhookUrl = json.webhookUrl;
-        if (typeof json.sheetUrl === "string") nextCfg.sheetUrl = json.sheetUrl;
-        if (json.lastSyncedAt !== undefined) nextCfg.lastSyncedAt = json.lastSyncedAt;
-        updateSheetConfig(nextCfg);
+        if (typeof json.webhookUrl === "string" && json.webhookUrl.trim()) {
+          nextCfg.webhookUrl = json.webhookUrl.trim();
+        }
+        if (typeof json.sheetUrl === "string" && json.sheetUrl.trim()) {
+          nextCfg.sheetUrl = json.sheetUrl.trim();
+        }
+        if (json.lastSyncedAt !== undefined && json.lastSyncedAt !== null) {
+          nextCfg.lastSyncedAt = json.lastSyncedAt;
+        }
+        if (Object.keys(nextCfg).length > 0) {
+          updateSheetConfig(nextCfg);
+        }
         if (json.webhookUrl && json.lastSyncedAt) {
           setSyncStatus("synced");
         }

@@ -68,8 +68,9 @@ function createInitialState(): ServerStoreState {
 }
 
 export function isValidAppsScriptUrl(url: string): boolean {
-  return /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(\?.*)?$/i.test(
-    url.trim()
+  const trimmed = url.trim().replace(/\/+$/, "");
+  return /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/|macros\/(?:u\/\d+\/)?)s\/[^/]+\/exec(?:\?.*)?$/i.test(
+    trimmed
   );
 }
 
