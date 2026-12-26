@@ -1,9 +1,27 @@
 "use client";
 
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { FARM_INFO } from "@/lib/data";
 import { scrollToSection } from "@/components/SmoothScrollProvider";
 
 export function BrandFooter() {
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { authenticated?: boolean } | null) => {
+        if (active && json?.authenticated) {
+          setIsAdmin(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <footer className="bg-farm-950 text-emerald-100 py-12 border-t border-farm-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
@@ -54,6 +72,14 @@ export function BrandFooter() {
             >
               Hi-Tech Feeds
             </button>
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                className="block text-emerald-300 font-semibold hover:text-white transition pt-1"
+              >
+                Admin Dashboard →
+              </Link>
+            ) : null}
           </div>
 
           <div className="space-y-2 text-xs">

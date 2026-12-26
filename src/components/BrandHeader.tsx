@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import {
+  LayoutDashboard,
   MapPin,
   Phone,
   Mail,
@@ -36,6 +38,22 @@ export function BrandHeader({
 }: BrandHeaderProps) {
   const { ownerPhoto } = useFarm();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { authenticated?: boolean } | null) => {
+        if (active && json?.authenticated) {
+          setIsAdmin(true);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleNav = (id: string, target: string) => {
     onSelectSection(id);
@@ -123,6 +141,16 @@ export function BrandHeader({
                   </button>
                 );
               })}
+
+              {isAdmin ? (
+                <Link
+                  href="/admin"
+                  className="ml-1 px-4 py-2 rounded-full text-xs font-bold bg-emerald-50 text-farm-800 border border-emerald-200 hover:bg-emerald-100 transition flex items-center gap-1.5"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                  Dashboard
+                </Link>
+              ) : null}
             </nav>
 
             {/* Right Action Controls */}
@@ -173,6 +201,16 @@ export function BrandHeader({
                 {item.label}
               </button>
             ))}
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                onClick={() => setMobileOpen(false)}
+                className="w-full px-4 py-2.5 rounded-xl text-sm font-bold bg-emerald-50 text-farm-800 border border-emerald-200 flex items-center gap-2"
+              >
+                <LayoutDashboard className="w-4 h-4" />
+                Admin Dashboard
+              </Link>
+            ) : null}
             <button
               onClick={() => {
                 setMobileOpen(false);

@@ -8,6 +8,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ authenticated: false });
   }
   const state = await readServerStore();
+  if (!state.adminEmails.includes(session.email.toLowerCase())) {
+    return NextResponse.json({ authenticated: false });
+  }
   const webhookUrl = getEffectiveWebhookUrl(state);
   return NextResponse.json({
     authenticated: true,
