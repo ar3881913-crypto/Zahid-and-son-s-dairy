@@ -215,7 +215,7 @@ export async function pushToGoogleSheet(
   webhookUrl: string,
   db: FarmDatabase,
   sheetUrl?: string
-): Promise<{ ok: boolean; updatedAt?: string; sheetUrl?: string; error?: string }> {
+): Promise<{ ok: boolean; status?: number; updatedAt?: string; sheetUrl?: string; error?: string }> {
   const url = webhookUrl.trim();
   if (url && !isValidAppsScriptUrl(url)) {
     return {
@@ -235,11 +235,16 @@ export async function pushToGoogleSheet(
       }),
     });
     const json = (await res.json()) as SyncResponse;
-    if (!json.ok) {
-      return { ok: false, error: json.error || "Google Sheet rejected the sync request." };
+    if (!res.ok || !json.ok) {
+      return {
+        ok: false,
+        status: res.status,
+        error: json.error || "Google Sheet rejected the sync request.",
+      };
     }
     return {
       ok: true,
+      status: res.status,
       updatedAt: json.updatedAt || new Date().toISOString(),
       sheetUrl: json.sheetUrl,
     };
@@ -256,6 +261,7 @@ export async function pullFromGoogleSheet(
   sheetUrl?: string
 ): Promise<{
   ok: boolean;
+  status?: number;
   data?: Partial<FarmDatabase>;
   adminEmails?: string[];
   updatedAt?: string;
@@ -281,11 +287,16 @@ export async function pullFromGoogleSheet(
       cache: "no-store",
     });
     const json = (await res.json()) as SyncResponse;
-    if (!json.ok || !json.data) {
-      return { ok: false, error: json.error || "Could not read data from Google Sheet." };
+    if (!res.ok || !json.ok || !json.data) {
+      return {
+        ok: false,
+        status: res.status,
+        error: json.error || "Could not read data from Google Sheet.",
+      };
     }
     return {
       ok: true,
+      status: res.status,
       data: json.data,
       adminEmails: json.adminEmails,
       updatedAt: json.updatedAt || new Date().toISOString(),

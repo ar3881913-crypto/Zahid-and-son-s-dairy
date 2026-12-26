@@ -141,6 +141,16 @@ export function AdminDashboard() {
     };
   }, [loadServerDatabase]);
 
+  useEffect(() => {
+    const onUnauth = () => {
+      setAuthenticated(false);
+      setAdminEmail("");
+      notify("Session Expired", "Please sign in again with your Admin Email & PIN.", "info");
+    };
+    window.addEventListener("zs-admin-unauthorized", onUnauth);
+    return () => window.removeEventListener("zs-admin-unauthorized", onUnauth);
+  }, [notify]);
+
   const handleLoginSuccess = async (email: string) => {
     setAdminEmail(email);
     setAuthenticated(true);

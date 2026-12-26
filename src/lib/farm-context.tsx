@@ -260,6 +260,12 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
         notify("Synced to Google Sheet", "All tabs updated & saved server-side.", "success");
         return { ok: true };
       }
+      if (res.status === 401) {
+        window.dispatchEvent(new Event("zs-admin-unauthorized"));
+        setSyncStatus("idle");
+        setSyncError("");
+        return { ok: false, error: "Session expired. Please sign in again." };
+      }
       setSyncStatus("error");
       setSyncError(res.error || "Sync failed.");
       notify("Sheet Sync Failed", res.error || "Could not push to Google Sheet.", "error");
@@ -315,6 +321,12 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
         notify("Pulled from Google Sheet", "Dashboard updated with latest sheet rows.", "success");
         return { ok: true };
       }
+      if (res.status === 401) {
+        window.dispatchEvent(new Event("zs-admin-unauthorized"));
+        setSyncStatus("idle");
+        setSyncError("");
+        return { ok: false, error: "Session expired. Please sign in again." };
+      }
       setSyncStatus("error");
       setSyncError(res.error || "Pull failed.");
       notify("Sheet Pull Failed", res.error || "Could not read from Google Sheet.", "error");
@@ -345,6 +357,11 @@ export function FarmProvider({ children }: { children: React.ReactNode }) {
             pushToSheet: shouldPushSheet,
           }),
         });
+        if (res.status === 401) {
+          serverSyncEnabledRef.current = false;
+          window.dispatchEvent(new Event("zs-admin-unauthorized"));
+          return;
+        }
         if (!res.ok) return;
         const json = (await res.json()) as {
           ok?: boolean;
