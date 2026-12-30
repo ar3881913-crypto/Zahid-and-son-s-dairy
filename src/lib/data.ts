@@ -7,7 +7,10 @@ export const ADMIN_SESSION_KEY = "zahid_farm_admin_session_v1";
 export const ADMIN_EMAILS_KEY = "zahid_farm_admin_emails_v1";
 export const ADMIN_ACTIVE_EMAIL_KEY = "zahid_farm_admin_active_email_v1";
 export const DEFAULT_ADMIN_PIN = "1234";
-export const DEFAULT_ADMIN_EMAILS = ["hello.abdlrehman@gmail.com"];
+export const DEFAULT_ADMIN_EMAILS = [
+  "hello.abdlrehman@gmail.com",
+  "ar3881913@gmail.com",
+];
 
 export const FARM_INFO = {
   name: "Zahid & Sons Cattle Farm",
